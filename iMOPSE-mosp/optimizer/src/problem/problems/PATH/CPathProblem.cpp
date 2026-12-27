@@ -14,7 +14,7 @@ CPathProblem::CPathProblem(CPathGraph graph, int startNode, int endNode)
         }
         
         for (std::size_t node = 0; node < m_Graph.GetNodesCount(); ++node){
-            for (const SPathEdge* edge : m_Graph.GetEdgesFrom(static_cast<int>(node))) {
+            for (const SPathEdge& edge : m_Graph.GetEdgesFrom(static_cast<int>(node))) {
                 for (std::size_t c = 0; c < PATH_CRITERIA_COUNT; ++c) {
                     m_MaxCosts[c] += edge.m_Costs[c];
                 }
@@ -29,16 +29,17 @@ CPathProblem::CPathProblem(CPathGraph graph, int startNode, int endNode)
         std::size_t longestSeed = 0;
 
         for (std::size_t c = 0; c < PATH_CRITERIA_COUNT; ++c) {
-           m_Seeds[c] = m_Graph.ShortestPath(m_Start_Node, m_End_Node, c);
-           if (m_Seeds[c].empty()) {
-               throw std::runtime_error("No path exists between start and end nodes for criterion " + std::to_string(c));
-           }
-           longestSeed = std::max(longestSeed, m_Seeds[c].size());
-           m_MaxPathLength = static_cast<std::size_t>(1.5 * static_cast<double>(longestSeed));
+            m_Seeds[c] = m_Graph.ShortestPath(m_Start_Node, m_End_Node, c);
+            if (m_Seeds[c].empty()) {
+                throw std::runtime_error("No path exists between start and end nodes for criterion " + std::to_string(c));
+            }
+            longestSeed = std::max(longestSeed, m_Seeds[c].size());
+            m_MaxPathLength = static_cast<std::size_t>(1.5 * static_cast<double>(longestSeed));
 
-           SEncodingSection pathSection {
-            {SEncodingDescriptor{0.0f, static_cast<float>(m_Graph.GetNodesCount() - 1)}}},
-            EEncodingType::PATH,
+            SEncodingSection pathSection {
+                {SEncodingDescriptor{0.0f, static_cast<int>(m_Graph.GetNodesCount() - 1)}},
+                EEncodingType::PATH
+            };
         };
         m_ProblemEncoding = SProblemEncoding{static_cast<int>(PATH_CRITERIA_COUNT), {pathSection}};
     }
@@ -61,8 +62,9 @@ CPathProblem::CPathProblem(CPathGraph graph, int startNode, int endNode)
 
     std::size_t CPathProblem::ResolveCriterion(int criterionMode) {
         if (criterionMode == RANDOM_CRITERION) {
-            return static_cast<std::size_t>(CRandom::GetInt(0, static_cast<int>(PATH_CRITERIA_COUNT) - 1));
+            return static_cast<std::size_t>(CRandom::GetInt(0, static_cast<int>(PATH_CRITERIA_COUNT)));
         }
+        return static_cast<std::size_t>(criterionMode);
     }
 
     void CPathProblem::RemoveLoops(std::vector<int>& path) {
@@ -73,10 +75,10 @@ CPathProblem::CPathProblem(CPathGraph graph, int startNode, int endNode)
         for (int node : path) {
             const auto it = position.find(node);
             if (it != position.end()) {
-                for (std::size_t i = it->second; i < result.size(); ++i) {
+                for (std::size_t i = it->second + 1; i < result.size(); ++i) {
                     position.erase(result[i]);
                 }
-                reslt.resize(it->second + 1);
+                result.resize(it->second + 1);
             }else {
                 position[node] = result.size();
                 result.push_back(node);
@@ -95,11 +97,12 @@ CPathProblem::CPathProblem(CPathGraph graph, int startNode, int endNode)
 
         for (int attempt = 0; attempt < MAX_REPAIR_ATTEMPTS; ++attempt) {
             const std::size_t half = std::max<std::size_t>(1, path.size() / 2);
-            const std::size_t cut = static_cast<std::size_t>(CRandom::GetInt(static_cast<int>(half)));
+            const std::size_t cut = static_cast<std::size_t>(CRandom::GetInt(0, static_cast<int>(half)));
             const std::vector<int> suffix = m_Graph.ShortestPath(path[cut], m_End_Node, ResolveCriterion(criterionMode));
             if (suffix.empty()) continue;
 
-            std::vector<int> candidate(path.begin(), suffix.begin(), suffix.end());
+            std::vector<int> candidate(path.begin(), path.begin() + static_cast<std::ptrdiff_t>(cut));
+            candidate.insert(candidate.end(), suffix.begin(), suffix.end());
             RemoveLoops(candidate);
 
             if (candidate.size() <= m_MaxPathLength) {
@@ -114,9 +117,9 @@ CPathProblem::CPathProblem(CPathGraph graph, int startNode, int endNode)
     void CPathProblem::Evaluate(AIndividual& individual) {
         const std::vector<int>& path = individual.m_Genotype.m_IntGenotype;
 
-        individual.m_IsValid = IsValidPath(path);
+        individual.m_isValid = IsValidPath(path);
 
-        if (!individual.m_IsValid) {
+        if (!individual.m_isValid) {
             individual.m_Evaluation.assign(PATH_CRITERIA_COUNT, 0.0f);
             individual.m_NormalizedEvaluation.assign(PATH_CRITERIA_COUNT, 2.0f);
             for (std::size_t c = 0; c < PATH_CRITERIA_COUNT; ++c) {
@@ -124,7 +127,7 @@ CPathProblem::CPathProblem(CPathGraph graph, int startNode, int endNode)
             }
             return;
         }
-        std::array<double, private::PATH_CRITERIA_COUNT> totals{};
+        std::array<double, PATH_CRITERIA_COUNT> totals{};
         for (std::size_t i = 1; i < path.size(); ++i) {
             const SPathEdge* edge = m_Graph.FindEdge(path[i - 1], path[i]);
             for (std::size_t c = 0; c < PATH_CRITERIA_COUNT; ++c) {
