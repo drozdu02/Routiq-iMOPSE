@@ -2,6 +2,7 @@
 #include "CInitialization.h"
 #include "../../../../utils/random/CRandom.h"
 #include <cstddef>
+#include <stdexcept>
 
 SSOIndividual* CInitialization::CreateSOIndividual(SProblemEncoding &encoding)
 {
@@ -119,6 +120,10 @@ void CInitialization::InitGenotype(SProblemEncoding &encoding, SGenotype &genoty
                     genotype.m_FloatGenotype.push_back(CRandom::GetFloat(encDesc.m_MinValue, encDesc.m_MaxValue));
                 }
                 break;
+            }
+            case EEncodingType::PATH:
+            {
+                throw std::runtime_error("PATH encoding type is not supported in this initialization operator.");
             }
         }
     }
