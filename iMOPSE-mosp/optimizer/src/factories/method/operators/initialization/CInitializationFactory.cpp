@@ -17,8 +17,14 @@ AInitialization *CInitializationFactory::Create(SConfigMap* configMap, AProblem*
     if (strcmp(initializationName.c_str(), "ECVRPTW") == 0)
         return new CECVRPTWInitialization(dynamic_cast<CECVRPTW&>(*problem));
 
-    if (initializationName == "PATH")
-        return new CPathInitialization(dynamic_cast<CPathProblem&>(*problem));
-    
+    if (initializationName == "PATH") {
+        std::string populationSize;
+        if (!configMap->TakeValue("PopulationSize", populationSize)) {
+            throw std::runtime_error("PATH initialization requires PopulationSize");
+        }
+        configMap->AddLine("PopulationSize", populationSize);
+        return new CPathInitialization(dynamic_cast<CPathProblem&>(*problem), std::stoul(populationSize));
+    }
+
     throw std::runtime_error("Initialization name: " + std::string(initializationName) + " not supported");
 }
