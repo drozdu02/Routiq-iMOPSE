@@ -1,5 +1,3 @@
-
-#include <cstring>
 #include "CProblemFactory.h"
 #include "MSRCPSP/CMSRCPSP_Factory.h"
 #include "TTP/CTTPFactory.h"
@@ -9,6 +7,7 @@
 #include "ECVRPTW/CECVRPTWFactory.h"
 #include "MOSP/CMOSPFactory.h"
 #include "CVRPTW/CCVRPTWFactory.h"
+#include "PATH/CPathProblemFactory.h"
 
 AProblem* CProblemFactory::CreateProblem(const char* problemName, const char* problemConfigurationPath)
 {
@@ -22,6 +21,7 @@ AProblem* CProblemFactory::CreateProblem(const char* problemName, const char* pr
     if (strcmp(problemName, "TTP1") == 0) return CTTPFactory::CreateTTP1(problemConfigurationPath);
     if (strcmp(problemName, "TTP2") == 0) return CTTPFactory::CreateTTP2(problemConfigurationPath);
     if (strcmp(problemName, "CVRP") == 0) return CCVRPFactory::CreateCVRP(problemConfigurationPath);
+    if (strcmp(problemName, "PATH") == 0) return CPathProblemFactory::CreatePathProblem(problemConfigurationPath);
     if (strcmp(problemName, "MSRA") == 0) return CMSRAReader::CreateMSRA(problemConfigurationPath);
     if (strcmp(problemName, "ECVRPTW") == 0) return CECVRPTWFactory::CreateECVRPTW(problemConfigurationPath);
     if (strcmp(problemName, "MOSP") == 0) return CMOSPFactory::CreateMOSP(problemConfigurationPath);

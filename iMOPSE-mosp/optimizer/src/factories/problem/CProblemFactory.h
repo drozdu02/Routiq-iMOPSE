@@ -1,7 +1,6 @@
 #pragma once
 
 #include "../../problem/AProblem.h"
-
 class CProblemFactory
 {
 public:
