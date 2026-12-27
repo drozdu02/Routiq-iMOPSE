@@ -3,8 +3,13 @@
 
 
 SMOIndividual* CPathInitialization::CreateMOIndividual(SProblemEncoding& encoding) {
+    const std::size_t indexInPopulation = m_CreatedCount++ % m_PopulationSize;
     SGenotype genotype;
-    genotype.m_IntGenotype = CreateRandomPath();
+    if (indexInPopulation < PATH_CRITERIA_COUNT) {
+        genotype.m_IntGenotype = m_Problem.GetSeed(indexInPopulation);
+    } else {
+        genotype.m_IntGenotype = CreateRandomPath();    
+    }
 
     std::vector<float> evaluation(encoding.m_objectivesNumber, 0.0f);
     std::vector<float> normalizedEvaluation(encoding.m_objectivesNumber, 0.0f);
@@ -19,7 +24,7 @@ std::vector<int> CPathInitialization::CreateRandomPath() const {
 
     visited[m_Problem.GetStartNode()] = true;
 
-    while (!path.empty() && path.back() != m_Problem.GetEndNode()) {
+    while (path.back() != m_Problem.GetEndNode() && path.size() < m_Problem.GetMaxPathLength()) {
         std::vector<int> neighbors;
 
         for (const SPathEdge& edge : graph.GetEdgesFrom(path.back())) {
@@ -28,16 +33,13 @@ std::vector<int> CPathInitialization::CreateRandomPath() const {
             }
         }
         if (neighbors.empty()) {
-            path.pop_back();
-            continue;
+            break;
         }
 
         const int next = neighbors[CRandom::GetInt(0, static_cast<int>(neighbors.size()))];
         visited[next] = true;
         path.push_back(next);
     }
-    if (path.empty()) {
-        throw std::runtime_error("Failed to create a valid path from start to end node.");
-    }
+    m_Problem.RepairPath(path, CPathProblem::RANDOM_CRITERION);
     return path;
 }
