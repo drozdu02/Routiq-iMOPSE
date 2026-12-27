@@ -111,6 +111,9 @@ public:
     std::size_t GetNodesCount() const {
         return m_Adjacency.size();
     }
+    std::size_t GetMaxPathLength() const {
+        return m_MaxPathLength;
+    }
 
 private:
     static double WeightedSum(const TPathCosts& costs, const TPathCosts& weights) {
