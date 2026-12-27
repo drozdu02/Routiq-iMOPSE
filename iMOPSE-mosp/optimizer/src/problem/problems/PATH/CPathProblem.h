@@ -6,7 +6,7 @@
 class CPathProblem : public AProblem
 {
     public:
-        CPathProblem(CPathGraph& graph, int startNode, int endNode);
+        CPathProblem(CPathGraph graph, int startNode, int endNode);
 
         SProblemEncoding& GetProblemEncoding() override { return m_ProblemEncoding;}
 
@@ -21,11 +21,11 @@ class CPathProblem : public AProblem
         int GetEndNode() const { return m_End_Node; }
     
     private:
-        CPathGraph& m_Graph;
+        CPathGraph m_Graph;
         int m_Start_Node;
         int m_End_Node;
         SProblemEncoding m_ProblemEncoding;
 
         double m_MaxDistance = 0.0;
         double m_MaxRisk = 0.0;
-}
+};
