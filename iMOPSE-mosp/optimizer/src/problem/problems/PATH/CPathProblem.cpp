@@ -34,12 +34,12 @@ CPathProblem::CPathProblem(CPathGraph graph, int startNode, int endNode)
                 throw std::runtime_error("No path exists between start and end nodes for criterion " + std::to_string(c));
             }
             longestSeed = std::max(longestSeed, m_Seeds[c].size());
-            m_MaxPathLength = static_cast<std::size_t>(1.5 * static_cast<double>(longestSeed));
+        };
+        m_MaxPathLength = static_cast<std::size_t>(1.5 * static_cast<double>(longestSeed));
 
-            SEncodingSection pathSection {
-                {SEncodingDescriptor{0.0f, static_cast<int>(m_Graph.GetNodesCount() - 1)}},
-                EEncodingType::PATH
-            };
+        SEncodingSection pathSection {
+            {SEncodingDescriptor{0.0f, static_cast<float>(m_Graph.GetNodesCount() - 1)}},
+            EEncodingType::PATH
         };
         m_ProblemEncoding = SProblemEncoding{static_cast<int>(PATH_CRITERIA_COUNT), {pathSection}};
     }
