@@ -3,10 +3,12 @@
 #include "../AInitialization.h"
 #include "problem/problems/PATH/CPathProblem.h"
 
+#include <cstddef>
+
 class CPathInitialization : public AInitialization
 {   
     public:
-        explicit CPathInitialization(const CPathProblem& problem) : m_Problem(problem) {}
+        explicit CPathInitialization(const CPathProblem& problem, std::size_t populationSize) : m_Problem(problem), m_PopulationSize(populationSize) {}
 
         SMOIndividual* CreateMOIndividual(SProblemEncoding& encoding) override;
         SSOIndividual* CreateSOIndividual(SProblemEncoding&) override {
@@ -29,5 +31,6 @@ class CPathInitialization : public AInitialization
         }
         std::vector<int> CreateRandomPath() const;
         const CPathProblem& m_Problem;
-
+        std::size_t m_PopulationSize;
+        std::size_t m_CreatedCount = 0;
 };
