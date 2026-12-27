@@ -17,7 +17,7 @@ enum EPathCriterion : std::size_t {
     DANGER = 1,
     PM25 = 2,
     PM10 = 3,
-}
+};
 
 constexpr std::size_t PATH_CRITERIA_COUNT = 4;
 using TPathCosts = std::array<float, PATH_CRITERIA_COUNT>;
@@ -26,7 +26,7 @@ struct SPathEdge
 {
     int m_To;
     TPathCosts m_Costs;
-}
+};
 
 class CPathGraph
 {
@@ -41,7 +41,7 @@ public:
     }
 
    void AddOrMergeEdge(int from, int to, const TPathCosts& costs, const TPathCosts& weights) {
-        if (!hasNode(from) || !hasNode(to)) throw std::runtime_error("Invalid node index");
+        if (!HasNode(from) || !HasNode(to)) throw std::runtime_error("Invalid node index");
         for (SPathEdge& edge : m_Adjacency[from]) {
             if (edge.m_To == to) {
                 if (WeightedSum(costs, weights) < WeightedSum(edge.m_Costs, weights)) {
@@ -81,7 +81,7 @@ public:
             if (currentNode == to) break;
             if (currentDist > dist[currentNode]) continue;
 
-            for const (SPathEdge& edge : m_Adjacency[currentNode]) {
+            for (const SPathEdge& edge : m_Adjacency[currentNode]) {
                 const double newDist = currentDist + edge.m_Costs[criterion];
                 if (newDist < dist[edge.m_To]) {
                     dist[edge.m_To] = newDist;
@@ -110,9 +110,6 @@ public:
     }
     std::size_t GetNodesCount() const {
         return m_Adjacency.size();
-    }
-    std::size_t GetMaxPathLength() const {
-        return m_MaxPathLength;
     }
 
 private:
