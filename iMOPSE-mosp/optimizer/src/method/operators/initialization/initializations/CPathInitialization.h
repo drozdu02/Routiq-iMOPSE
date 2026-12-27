@@ -8,7 +8,8 @@ class CPathInitialization : public AInitialization
     public:
         explicit CPathInitialization(const CPathProblem& problem) : m_Problem(problem) {}
 
-        SMOIndividual* CreateMOIndividual(SProblemEncoding& encoding) override {
+        SMOIndividual* CreateMOIndividual(SProblemEncoding& encoding) override;
+        SSOIndividual* CreateSOIndividual(SProblemEncoding&) override {
             throw NotSupported();
         }
 
@@ -27,6 +28,6 @@ class CPathInitialization : public AInitialization
             return std::runtime_error("This initialization operator does not support this operation.");
         }
         std::vector<int> CreateRandomPath() const;
-        CPathProblem& m_Problem;
+        const CPathProblem& m_Problem;
 
 };
