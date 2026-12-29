@@ -101,6 +101,35 @@ public:
         return path;
     }
 
+    // Lowest cost from every node to target. Infinity marks nodes that cannot reach it.
+    std::vector<double> CostsToTarget(int target, std::size_t criterion) const {
+        std::vector<std::vector<std::pair<int, float>>> incoming(m_Adjacency.size());
+        for (std::size_t from = 0; from < m_Adjacency.size(); ++from) {
+            for (const SPathEdge& edge : m_Adjacency[from]) {
+                incoming[edge.m_To].push_back({static_cast<int>(from), edge.m_Costs[criterion]});
+            }
+        }
+
+        std::vector<double> costs(m_Adjacency.size(), std::numeric_limits<double>::infinity());
+        using TQueueItem = std::pair<double, int>;
+        std::priority_queue<TQueueItem, std::vector<TQueueItem>, std::greater<TQueueItem>> queue;
+        costs[target] = 0.0;
+        queue.push({0.0, target});
+
+        while (!queue.empty()) {
+            const auto [cost, node] = queue.top();
+            queue.pop();
+            if (cost > costs[node]) continue;
+            for (const auto& [from, edgeCost] : incoming[node]) {
+                if (cost + edgeCost < costs[from]) {
+                    costs[from] = cost + edgeCost;
+                    queue.push({costs[from], from});
+                }
+            }
+        }
+        return costs;
+    }
+
     bool HasNode(int node) const {
         return node >= 0 && static_cast<std::size_t>(node) < m_Adjacency.size();
     }
