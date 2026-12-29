@@ -146,7 +146,6 @@ std::vector<int> CMACS_PATH::AntMarch() const
         }
         if (candidates.empty()) break;
 
-        // Roulette wheel selection
         double draw = CRandom::GetFloat(0.0f, 1.0f) * sum;
         int chosen = candidates.back().first;
         for (const auto& [node, value] : candidates) {

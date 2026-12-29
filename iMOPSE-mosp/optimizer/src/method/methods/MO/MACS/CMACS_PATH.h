@@ -7,8 +7,6 @@
 #include "method/methods/MO/AMOMethod.h"
 #include "problem/problems/PATH/CPathProblem.h"
 
-// Simplified MACS (Baran and Schaerer, 2003) for the PATH problem.
-// See docs/implement-macs-for-path.md for the differences from the published algorithm.
 class CMACS_PATH : public AMOMethod
 {
 public:
@@ -31,10 +29,8 @@ private:
     void LogRoutes() const;
     SMOIndividual* CreateIndividual(const std::vector<int>& path) const;
 
-    // Not an AProblem*: AProblem has no virtual destructor, and this class deletes the problem.
     CPathProblem* m_Problem;
     std::array<std::vector<double>, PATH_CRITERIA_COUNT> m_RemainingCosts;
-    // m_Pheromone[node][i] belongs to edge i of GetEdgesFrom(node)
     std::vector<std::vector<float>> m_Pheromone;
     std::vector<SMOIndividual*> m_Archive;
 

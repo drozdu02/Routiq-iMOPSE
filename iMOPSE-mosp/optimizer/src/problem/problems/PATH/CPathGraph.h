@@ -101,7 +101,6 @@ public:
         return path;
     }
 
-    // Lowest cost from every node to target. Infinity marks nodes that cannot reach it.
     std::vector<double> CostsToTarget(int target, std::size_t criterion) const {
         std::vector<std::vector<std::pair<int, float>>> incoming(m_Adjacency.size());
         for (std::size_t from = 0; from < m_Adjacency.size(); ++from) {

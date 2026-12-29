@@ -10,8 +10,6 @@
 
 namespace
 {
-    // Three non-dominated routes from 0 to 3: via 1 (short), via 2 (safe), via 4 (compromise, not a seed).
-    // Via 5 is dominated. Node 6 only leads back to 0. Node 7 cannot reach 3.
     CPathGraph CreateGraph()
     {
         CPathGraph graph(8);
@@ -62,7 +60,6 @@ TEST_CASE("MACS finds exactly the non-dominated routes", "[MACS]")
     SConfigMap config = CreateConfig();
     CMACS_PATH macs(new CPathProblem(CreateGraph(), 0, 3), &config);
 
-    // The second run checks that nothing leaks from the first one
     for (int run = 0; run < 2; ++run) {
         macs.RunOptimization();
 
