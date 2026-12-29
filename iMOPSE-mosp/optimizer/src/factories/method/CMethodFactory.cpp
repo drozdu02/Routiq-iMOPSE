@@ -16,6 +16,7 @@
 #include "method/methods/SO/GA/CGA.h"
 #include "method/methods/MO/NTGA2/CNTGA2.h"
 #include "method/methods/MO/NSGAII/CNSGAII.h"
+#include "method/methods/MO/MACS/CMACS_PATH.h"
 #include "method/methods/MO/MOEAD/CMOEAD.h"
 #include "method/methods/MO/MOEAD/CMOEAD_FRRMAB.h"
 #include "method/methods/MO/ANTGA/CANTGA.h"
@@ -36,6 +37,15 @@ AMethod* CMethodFactory::CreateMethod( const char* optimizerConfigPath, AProblem
 	std::string methodName;
 	if (!configMap->TakeValue("MethodName", methodName)) {
 		throw std::runtime_error("MethodName not provided in method configuration");
+	}
+
+	if (methodName == "MACS")
+	{
+		auto* pathProblem = dynamic_cast<CPathProblem*>(problem);
+		if (pathProblem == nullptr) {
+			throw std::runtime_error("MACS supports only the PATH problem");
+		}
+		return new CMACS_PATH(pathProblem, configMap);
 	}
 
 	auto* initialization = CInitializationFactory::Create(configMap, problem);
